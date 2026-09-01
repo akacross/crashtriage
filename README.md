@@ -71,6 +71,7 @@ reports/<date>-<what>/    report.txt (raw, as received) + FINDINGS.md
 | 2026-07-19 | [samp text render](reports/2026-07-19-samp-textdraw/FINDINGS.md) | `samp.dll+0xF6E3` - bogus `this`, called from modloader |
 | 2026-07-22 | [D3DX render](reports/2026-07-22-d3dx-render/FINDINGS.md) (3 dumps) | `d3dx9_43.dll+0x1C77F1` - draw during device teardown |
 | 2026-07-31 | [open.mp spawn](reports/2026-07-31-ompclient-spawn/FINDINGS.md) | `omp-client.dll+0xC463E` - `__fastfail` |
+| 2026-08-18 | [samp game text](reports/2026-08-18-samp-gametext/FINDINGS.md) | `samp.dll+0xA0D03` - write through a scratch-buffer pointer that should never go bad |
 | 2026-08-31 | [modloader startup](reports/2026-08-31-wolly-startup/FINDINGS.md) | `modloader.asi+0xA34E` - pause-menu injection |
 | 2026-08-31 | [render fault](reports/2026-08-31-wolly-present/FINDINGS.md) | unidentified, not reproducing |
 

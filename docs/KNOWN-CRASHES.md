@@ -12,6 +12,7 @@ addresses, which change every boot.
 | 4 | `__fastfail` stack-cookie kill at spawn | `omp-client.dll+0xC463E` | open |
 | 5 | pause-menu injection at startup | `modloader.asi+0xA34E` | fixed by updating modloader |
 | 6 | fault under `Present`, ~7 MB module | unidentified | not reproducing |
+| 7 | write through samp's game-text scratch buffer | `samp.dll` (R5) `+0xA0D03` | fault site known, cause not |
 
 ---
 
@@ -141,12 +142,40 @@ See [the report](../reports/2026-08-31-wolly-present/FINDINGS.md).
 
 ---
 
-## modloader.asi appears in two families
+## 7. samp.dll - game-text scratch buffer pointer
 
-Families 2 and 5 both involve `modloader.asi` - once calling into samp.dll's text
-path, once faulting in its own menu injection. Different builds and different
-faults, so not one bug, but on any new report it is worth checking modloader's
-version early.
+**Recognise it by:** an access violation at `samp.dll+0xA0D03` (R5), deep into a
+long session, with no SA-MP crash report because `sampcmd` caught it first.
+
+**What it is:** `mov DWORD PTR [eax],0` clearing SA-MP's 513-byte game-text
+scratch buffer before copying a server-supplied string into it. The pointer
+comes from a global written exactly once at init from `calloc(1, 0x201)` and
+never freed, so after two hours of working game text it should not be invalid.
+That makes corruption the leading explanation - either the global was
+overwritten or its heap block was unmapped.
+
+**Unresolved because the faulting address was not logged.** `sampcmd` records
+the exception address but not `ExceptionInformation[1]`, which is the one value
+that separates "null global", "corrupted global" and "unmapped block". Fix the
+tool before chasing the crash.
+
+See [the report](../reports/2026-08-18-samp-gametext/FINDINGS.md).
+
+---
+
+## Repeat offenders
+
+**modloader.asi, families 2 and 5** - once calling into samp.dll's text path,
+once faulting in its own menu injection. Different builds and different faults,
+so not one bug, but on any new report it is worth checking modloader's version
+early.
+
+**samp.dll, families 2 and 7 - and note they need different builds to decode.**
+Family 2 only resolves against **R1**, family 7 only against **R5**, both from
+the same machine months apart. The installed `samp.dll` gets swapped, so never
+assume the build: test the fault offset against every build on hand and keep only
+the one where it lands on an instruction boundary. That single check has
+identified the build in every samp.dll case here.
 
 ## Cleared, across all reports here
 

@@ -1,0 +1,228 @@
+﻿[2026-08-18 21:07:04.467] INFO  sampcmd 2.3.0 starting
+[2026-08-18 21:07:04.467] INFO  log file       : S:\Games\GTA San Andreas 0.3.7\sampcmd.log
+
+==== Diagnostics ====
+[2026-08-18 21:07:04.467] INFO  launcher exe   : S:\Games\GTA San Andreas 0.3.7\sampcmd.exe
+[2026-08-18 21:07:04.467] INFO  launcher dir   : S:\Games\GTA San Andreas 0.3.7
+[2026-08-18 21:07:04.467] INFO  working dir    : S:\Games\GTA San Andreas 0.3.7
+[2026-08-18 21:07:04.467] INFO  process arch   : x86 (32-bit) [WOW64]
+[2026-08-18 21:07:04.467] INFO  OS version     : 10.0.22000
+[2026-08-18 21:07:04.467] INFO  raw cmdline    : "S:\Games\GTA San Andreas 0.3.7\sampcmd.exe" --monitor --verbose -- -c -h openmp.pgaming.net -p 7777 -n Cross_Lynch
+[2026-08-18 21:07:04.467] INFO  env USERPROFILE : C:\users\steamuser
+[2026-08-18 21:07:04.467] INFO  env WINEPREFIX  : /mnt/data/Games/Prefixes/samp/1/pfx/
+[2026-08-18 21:07:04.467] INFO  env STEAM_COMPAT_DATA_PATH: /mnt/data/Games/Prefixes/samp/1
+
+==== Environment detection ====
+[2026-08-18 21:07:04.467] INFO  Running under Wine 11.0
+[2026-08-18 21:07:04.467] INFO    wine build id : wine-11.0 (CachyOS)
+[2026-08-18 21:07:04.467] INFO    host system   : Linux 7.1.8-1-cachyos-gcc
+[2026-08-18 21:07:04.467] INFO    compatibility : Proton-style layer detected
+[2026-08-18 21:07:04.467] INFO    env hints     : steam-compat=/mnt/data/Games/Prefixes/samp/1  steam-appid=default  proton=/usr/share/steam/compatibilitytools.d/proton-cachyos-slr  umu-gameid=umu-default  umu-id=umu-default  wineprefix=/mnt/data/Games/Prefixes/samp/1/pfx/  wine-gst=/mnt/data/Games/Prefixes/samp/1/gstreamer-1.0/
+
+==== Validation ====
+[2026-08-18 21:07:04.467] INFO  game dir       : S:\Games\GTA San Andreas 0.3.7
+[2026-08-18 21:07:04.467] INFO  gta_sa.exe    : S:\Games\GTA San Andreas 0.3.7\gta_sa.exe [ok]
+[2026-08-18 21:07:04.467] INFO  samp.dll      : S:\Games\GTA San Andreas 0.3.7\samp.dll [ok]
+
+==== Host resolve ====
+[2026-08-18 21:07:04.467] INFO  host           : openmp.pgaming.net (port 7777)
+[2026-08-18 21:07:04.467] INFO  cache hit      : 104.234.180.249 - answered 69 s ago in 243 ms; skipping DNS and probe
+[2026-08-18 21:07:04.467] INFO  host           : openmp.pgaming.net -> 104.234.180.249 [cached]
+[2026-08-18 21:07:04.467] INFO  child cmdline  : "S:\Games\GTA San Andreas 0.3.7\gta_sa.exe" -c -h 104.234.180.249 -p 7777 -n Cross_Lynch
+
+==== Launch ====
+[2026-08-18 21:07:04.467] INFO  exe            : S:\Games\GTA San Andreas 0.3.7\gta_sa.exe
+[2026-08-18 21:07:04.467] INFO  working dir    : S:\Games\GTA San Andreas 0.3.7
+[2026-08-18 21:07:04.467] INFO  command line   : "S:\Games\GTA San Andreas 0.3.7\gta_sa.exe" -c -h 104.234.180.249 -p 7777 -n Cross_Lynch
+[2026-08-18 21:07:04.467] DEBUG CreateProcessW flags: 0x00000404 (CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT)
+[2026-08-18 21:07:04.474] INFO  created pid    : 352 (tid 356) [suspended]
+
+==== Injection ====
+[2026-08-18 21:07:04.474] INFO  target pid     : 352
+[2026-08-18 21:07:04.474] INFO  dll to inject  : S:\Games\GTA San Andreas 0.3.7\samp.dll
+[2026-08-18 21:07:04.474] DEBUG LoadLibraryW   : 0x000000007be7e2f4
+[2026-08-18 21:07:04.474] DEBUG remote alloc   : 0x0000000000150000 (80 bytes, PAGE_READWRITE)
+[2026-08-18 21:07:04.474] DEBUG wrote path     : 80 of 80 bytes
+[2026-08-18 21:07:04.475] DEBUG remote thread  : tid 360
+[2026-08-18 21:07:04.529] INFO  LoadLibraryW OK: samp.dll loaded at HMODULE 0x02b20000 in target
+
+==== Monitor (gdb-lite) ====
+[2026-08-18 21:07:04.530] INFO  attached debugger to pid 352
+[2026-08-18 21:07:04.530] INFO  resuming main thread of pid 352
+[2026-08-18 21:07:04.530] DEBUG ResumeThread previous suspend count: 1
+[2026-08-18 21:07:04.530] TRACE module loaded : ntdll.dll @ 0x7bef0000
+[2026-08-18 21:07:04.530] TRACE module loaded : kernel32.dll @ 0x7be70000
+[2026-08-18 21:07:04.530] TRACE module loaded : kernelbase.dll @ 0x7bb80000
+[2026-08-18 21:07:04.530] TRACE module loaded : WINMM.dll @ 0x7a940000
+[2026-08-18 21:07:04.530] TRACE module loaded : advapi32.dll @ 0x7b060000
+[2026-08-18 21:07:04.531] TRACE module loaded : msvcrt.dll @ 0x7af70000
+[2026-08-18 21:07:04.531] TRACE module loaded : rpcrt4.dll @ 0x7aec0000
+[2026-08-18 21:07:04.531] TRACE module loaded : cryptbase.dll @ 0x7aea0000
+[2026-08-18 21:07:04.531] TRACE module loaded : ucrtbase.dll @ 0x7ba50000
+[2026-08-18 21:07:04.531] TRACE module loaded : sechost.dll @ 0x7ae60000
+[2026-08-18 21:07:04.531] TRACE module loaded : msacm32.dll @ 0x7a900000
+[2026-08-18 21:07:04.532] TRACE module loaded : user32.dll @ 0x7ab90000
+[2026-08-18 21:07:04.532] TRACE module loaded : gdi32.dll @ 0x7ada0000
+[2026-08-18 21:07:04.532] TRACE module loaded : win32u.dll @ 0x7ab40000
+[2026-08-18 21:07:04.532] TRACE module loaded : ole32.dll @ 0x7a820000
+[2026-08-18 21:07:04.532] TRACE module loaded : combase.dll @ 0x7a7b0000
+[2026-08-18 21:07:04.533] TRACE module loaded : coml2.dll @ 0x7a780000
+[2026-08-18 21:07:04.533] TRACE module loaded : vorbisfile.dll @ 0x7a490000
+[2026-08-18 21:07:04.533] TRACE module loaded : SHELL32.dll @ 0x7b0c0000
+[2026-08-18 21:07:04.533] TRACE module loaded : shlwapi.dll @ 0x7aad0000
+[2026-08-18 21:07:04.534] TRACE module loaded : shcore.dll @ 0x7aaa0000
+[2026-08-18 21:07:04.534] TRACE module loaded : d3d9.dll @ 0x79d00000
+[2026-08-18 21:07:04.534] TRACE module loaded : SETUPAPI.dll @ 0x79c60000
+[2026-08-18 21:07:04.535] TRACE module loaded : cfgmgr32.dll @ 0x79c20000
+[2026-08-18 21:07:04.535] TRACE module loaded : dbghelp.dll @ 0x79b60000
+[2026-08-18 21:07:04.535] TRACE module loaded : WS2_32.dll @ 0x7aa60000
+[2026-08-18 21:07:04.536] TRACE module loaded : EAX.DLL @ 0x10000000
+[2026-08-18 21:07:04.536] TRACE module loaded : imm32.dll @ 0x7aa20000
+[2026-08-18 21:07:04.537] TRACE module loaded : Comctl32.dll @ 0x799d0000
+[2026-08-18 21:07:04.537] TRACE module loaded : oleaut32.dll @ 0x798e0000
+[2026-08-18 21:07:04.537] TRACE module loaded : vorbis.dll @ 0x027c0000
+[2026-08-18 21:07:04.538] TRACE module loaded : ogg.dll @ 0x028d0000
+[2026-08-18 21:07:04.538] TRACE module loaded : VCRUNTIME140.dll @ 0x798c0000
+[2026-08-18 21:07:04.538] TRACE module loaded : samp.dll @ 0x02b20000
+[2026-08-18 21:07:04.539] TRACE module loaded : d3dx9_25.dll @ 0x02da0000
+[2026-08-18 21:07:04.539] TRACE module loaded : COMCTL32.dll @ 0x79770000
+[2026-08-18 21:07:04.540] TRACE module loaded : WSOCK32.dll @ 0x79750000
+[2026-08-18 21:07:04.540] TRACE module loaded : iphlpapi.dll @ 0x79700000
+[2026-08-18 21:07:04.540] TRACE module loaded : dnsapi.dll @ 0x796d0000
+[2026-08-18 21:07:04.541] TRACE module loaded : nsi.dll @ 0x796b0000
+[2026-08-18 21:07:04.541] TRACE module loaded : PSAPI.DLL @ 0x79690000
+[2026-08-18 21:07:04.542] TRACE module loaded : BASS.dll @ 0x79630000
+[2026-08-18 21:07:04.542] TRACE module loaded : usp10.dll @ 0x03020000
+[2026-08-18 21:07:04.546] TRACE module loaded : #FixGameMapBuilding_byAIR.asi @ 0x79610000
+[2026-08-18 21:07:04.547] TRACE module loaded : MSVCP140.dll @ 0x79500000
+[2026-08-18 21:07:04.548] TRACE module loaded : concrt140.dll @ 0x794b0000
+[2026-08-18 21:07:04.549] TRACE module loaded : CLEO.asi @ 0x79420000
+[2026-08-18 21:07:04.549] TRACE OutputDebugString: 18/08/2026 21:07:04.549 Log started.
+[2026-08-18 21:07:04.549] TRACE OutputDebugString: 18/08/2026 21:07:04.549 Unprotecting memory region '.text': 0x00001000 (size: 0x00456000)
+[2026-08-18 21:07:04.549] TRACE OutputDebugString: 18/08/2026 21:07:04.549 Unprotecting memory region '.rdata': 0x00458000 (size: 0x0004C000)
+[2026-08-18 21:07:04.549] TRACE OutputDebugString: 18/08/2026 21:07:04.549 Unprotecting memory region '.text': 0x008B1000 (size: 0x0064A000)
+[2026-08-18 21:07:04.550] TRACE OutputDebugString: 18/08/2026 21:07:04.550 Unloading plugins...
+[2026-08-18 21:07:04.550] TRACE OutputDebugString: 18/08/2026 21:07:04.550 Loading plugin cleo/FileSystemOperations.cleo
+[2026-08-18 21:07:04.551] TRACE module loaded : FileSystemOperations.cleo @ 0x793f0000
+[2026-08-18 21:07:04.551] TRACE OutputDebugString: 18/08/2026 21:07:04.551 Loading plugin cleo/IniFiles.cleo
+[2026-08-18 21:07:04.552] TRACE module loaded : IniFiles.cleo @ 0x793c0000
+[2026-08-18 21:07:04.552] TRACE OutputDebugString: 18/08/2026 21:07:04.552 Loading plugin cleo/IntOperations.cleo
+[2026-08-18 21:07:04.552] TRACE module loaded : IntOperations.cleo @ 0x79390000
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Started on game of version: SA 1.0 us
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Injecting MenuStatusNotifier...
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Replacing call: 0x0057B9FD
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Injecting DmaFix...
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Replacing call: 0x0053E981
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Injecting TextManager...
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Injecting function at: 0x006A0050
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Injecting SoundSystem...
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Replacing call: 0x007487A8
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Injecting CustomOpcodeSystem...
+[2026-08-18 21:07:04.553] TRACE OutputDebugString: 18/08/2026 21:07:04.553 Injecting ScriptEngine...
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Replacing call: 0x0046A21B
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Replacing call: 0x0058D552
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Replacing call: 0x0058FCE4
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Replacing call: 0x0053BDD7
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Replacing call: 0x005BA340
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Replacing call: 0x005D4FD7
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Replacing call: 0x005D18F0
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Replacing call: 0x005D14D5
+[2026-08-18 21:07:04.554] TRACE OutputDebugString: 18/08/2026 21:07:04.554 Injecting function at: 0x004667DB
+[2026-08-18 21:07:04.556] TRACE module loaded : crashes.asi @ 0x79330000
+[2026-08-18 21:07:04.557] TRACE module loaded : fogrestore.asi @ 0x79310000
+[2026-08-18 21:07:04.558] TRACE module loaded : rsaenh.dll @ 0x792a0000
+[2026-08-18 21:07:04.559] TRACE module loaded : crypt32.dll @ 0x79190000
+[2026-08-18 21:07:04.560] TRACE module loaded : bcrypt.dll @ 0x79160000
+[2026-08-18 21:07:04.562] TRACE module loaded : rsaenh.dll @ 0x792a0000
+[2026-08-18 21:07:04.563] TRACE module loaded : crypt32.dll @ 0x79190000
+[2026-08-18 21:07:04.564] TRACE module loaded : bcrypt.dll @ 0x79160000
+[2026-08-18 21:07:04.571] TRACE module loaded : rsaenh.dll @ 0x792a0000
+[2026-08-18 21:07:04.572] TRACE module loaded : crypt32.dll @ 0x79190000
+[2026-08-18 21:07:04.573] TRACE module loaded : bcrypt.dll @ 0x79160000
+[2026-08-18 21:07:04.575] TRACE module loaded : FxLimiter.asi @ 0x792d0000
+[2026-08-18 21:07:04.577] TRACE module loaded : modloader.asi @ 0x79210000
+[2026-08-18 21:07:04.579] TRACE module loaded : MoonLoader.asi @ 0x78ff0000
+[2026-08-18 21:07:04.580] TRACE module loaded : d3dx9_43.dll @ 0x78de0000
+[2026-08-18 21:07:04.581] TRACE module loaded : lua51.dll @ 0x78d30000
+[2026-08-18 21:07:04.583] TRACE module loaded : urlmon.dll @ 0x78c90000
+[2026-08-18 21:07:04.584] TRACE module loaded : wininet.dll @ 0x78be0000
+[2026-08-18 21:07:04.586] TRACE module loaded : mpr.dll @ 0x78bb0000
+[2026-08-18 21:07:04.588] TRACE module loaded : objectpool.asi @ 0x78b90000
+[2026-08-18 21:07:04.590] TRACE module loaded : SAMPFUNCS.asi @ 0x789a0000
+[2026-08-18 21:07:04.592] TRACE module loaded : SilentPatchSA.asi @ 0x78920000
+[2026-08-18 21:07:04.593] TRACE module loaded : winex11.drv @ 0x78900000
+[2026-08-18 21:07:04.608] TRACE module loaded : uxtheme.dll @ 0x788b0000
+[2026-08-18 21:07:04.614] TRACE module loaded : std.asi.dll @ 0x78850000
+[2026-08-18 21:07:04.619] TRACE module loaded : std.bank.dll @ 0x787f0000
+[2026-08-18 21:07:04.622] TRACE module loaded : std.data.dll @ 0x78490000
+[2026-08-18 21:07:04.623] TRACE module loaded : std.dmaudio.dll @ 0x78450000
+[2026-08-18 21:07:04.625] TRACE module loaded : std.fx.dll @ 0x78420000
+[2026-08-18 21:07:04.627] TRACE module loaded : std.movies.dll @ 0x783e0000
+[2026-08-18 21:07:04.628] TRACE module loaded : std.scm.dll @ 0x783a0000
+[2026-08-18 21:07:04.629] TRACE module loaded : std.sprites.dll @ 0x78310000
+[2026-08-18 21:07:04.631] TRACE module loaded : std.stream.dll @ 0x78270000
+[2026-08-18 21:07:04.633] TRACE module loaded : std.text.dll @ 0x78220000
+[2026-08-18 21:07:04.634] TRACE module loaded : std.tracks.dll @ 0x781d0000
+[2026-08-18 21:07:04.644] TRACE module loaded : DDRAW.dll @ 0x78130000
+[2026-08-18 21:07:04.646] TRACE module loaded : wined3d.dll @ 0x77f70000
+[2026-08-18 21:07:04.648] TRACE module loaded : opengl32.dll @ 0x77e00000
+[2026-08-18 21:07:04.649] TRACE module loaded : libvkd3d-1.dll @ 0x77d50000
+[2026-08-18 21:07:04.651] TRACE module loaded : libvkd3d-shader-1.dll @ 0x77b70000
+[2026-08-18 21:07:04.652] TRACE module loaded : libvkd3d-utils-1.dll @ 0x77b30000
+[2026-08-18 21:07:04.831] TRACE module loaded : DSOUND.dll @ 0x77ad0000
+[2026-08-18 21:07:04.832] TRACE module loaded : mmdevapi.dll @ 0x77a80000
+[2026-08-18 21:07:04.834] TRACE module loaded : version.dll @ 0x77a60000
+[2026-08-18 21:07:04.921] TRACE OutputDebugString: 18/08/2026 21:07:04.920 Creating main window...
+[2026-08-18 21:07:04.922] TRACE OutputDebugString: 18/08/2026 21:07:04.922 Found sound device 0: No sound
+[2026-08-18 21:07:04.922] TRACE OutputDebugString: 18/08/2026 21:07:04.922 Found sound device 1 (default): Default
+[2026-08-18 21:07:04.922] TRACE OutputDebugString: 18/08/2026 21:07:04.922 Found sound device 2: Speakers (G733 Gaming Headset Analog Stereo)
+[2026-08-18 21:07:04.922] TRACE OutputDebugString: 18/08/2026 21:07:04.922 Found sound device 3 (default): Speakers (PipeWire)
+[2026-08-18 21:07:04.922] TRACE OutputDebugString: 18/08/2026 21:07:04.922 Found sound device 4: Speakers (GA104 High Definition Audio Controller Digital Stereo (HDMI))
+[2026-08-18 21:07:04.922] TRACE OutputDebugString: 18/08/2026 21:07:04.922 On system found 5 devices, 5 enabled devices, assuming device to use: 3 (Speakers (PipeWire))
+[2026-08-18 21:07:04.925] TRACE module loaded : avrt.dll @ 0x77a40000
+[2026-08-18 21:07:04.925] TRACE OutputDebugString: 18/08/2026 21:07:04.925 SoundSystem initialized
+[2026-08-18 21:07:04.925] TRACE OutputDebugString: 18/08/2026 21:07:04.925 Floating-point audio supported!
+[2026-08-18 21:07:04.925] TRACE OutputDebugString: 18/08/2026 21:07:04.925 Audio hardware acceleration disabled (no EAX)
+[2026-08-18 21:07:04.928] TRACE module loaded : DINPUT8.dll @ 0x779d0000
+[2026-08-18 21:07:04.929] TRACE module loaded : hid.dll @ 0x779a0000
+[2026-08-18 21:07:04.933] TRACE module loaded : winevulkan.dll @ 0x77940000
+[2026-08-18 21:07:05.094] TRACE module loaded : cimguidx9.dll @ 0x778a0000
+[2026-08-18 21:07:05.096] TRACE module loaded : XINPUT9_1_0.dll @ 0x77880000
+[2026-08-18 21:07:05.107] TRACE module loaded : iconv.dll @ 0x77770000
+[2026-08-18 21:07:05.111] TRACE module loaded : core.dll @ 0x77730000
+[2026-08-18 21:07:05.145] TRACE module loaded : crypto_lua.dll @ 0x776a0000
+[2026-08-18 21:07:05.147] TRACE module loaded : bcrypt.dll @ 0x77670000
+[2026-08-18 21:07:05.332] TRACE module loaded : wmvcore.dll @ 0x77640000
+[2026-08-18 21:07:05.335] TRACE module loaded : winegstreamer.dll @ 0x775a0000
+[2026-08-18 21:07:05.338] TRACE module loaded : msdmo.dll @ 0x77570000
+[2026-08-18 21:07:05.755] TRACE OutputDebugString: 18/08/2026 21:07:05.754 Scripts exclusively initialized
+[2026-08-18 21:07:05.757] TRACE OutputDebugString: 18/08/2026 21:07:05.756 Deleting dynamic fxts...
+[2026-08-18 21:07:05.757] TRACE OutputDebugString: 18/08/2026 21:07:05.757 Cleaning up script data... 0 files, 0 libs, 0 file scans, 0 allocations...
+[2026-08-18 21:07:05.757] TRACE OutputDebugString: 18/08/2026 21:07:05.757 Searching for cleo scripts
+[2026-08-18 21:07:07.474] TRACE module loaded : core.dll @ 0x77530000
+[2026-08-18 21:07:07.477] TRACE module loaded : core.dll @ 0x77510000
+[2026-08-18 21:07:07.480] TRACE module loaded : ssl.dll @ 0x77340000
+[2026-08-18 21:07:07.482] TRACE module loaded : CRYPT32.dll @ 0x77230000
+[2026-08-18 21:07:07.485] TRACE module loaded : lfs.dll @ 0x771f0000
+[2026-08-18 21:07:07.518] TRACE module loaded : rsaenh.dll @ 0x77180000
+[2026-08-18 22:34:53.541] TRACE module loaded : dsdmo.dll @ 0x771b0000
+[2026-08-18 23:23:56.478] DEBUG first-chance 0xc0000005 (ACCESS_VIOLATION (bad memory access)) at samp.dll+0xa0d03
+[2026-08-18 23:23:56.478] ERROR unhandled 0xc0000005 (ACCESS_VIOLATION (bad memory access)) at samp.dll+0xa0d03 - terminating target
+[2026-08-18 23:23:56.479] INFO  process exited after 8212020 ms with status 3221225477 (ACCESS_VIOLATION (bad memory access))
+
+==== Report ====
+===== SAMPCMD REPORT (copy everything between the lines) =====
+sampcmd     : 2.3.0
+os / wine   : 10.0.22000 | Wine 11.0 (Linux 7.1.8-1-cachyos-gcc)
+target      : gta_sa.exe [samp.dll injected]
+outcome     : CRASHED after 8212020 ms
+exit/status : 0xC0000005  ACCESS_VIOLATION (bad memory access)
+fault       : 0xC0000005 ACCESS_VIOLATION (bad memory access) at samp.dll+0xA0D03
+exceptions  : 2 seen (showing the fatal one)
+modules     : 115 loaded | samp.dll LOADED
+omitted     : 42 mirrored plugin log line(s), e.g. cleo.asi (--all-output keeps them)
+log file    : S:\Games\GTA San Andreas 0.3.7\sampcmd.log
+===== END REPORT =====
+
+==== Done ====
+[2026-08-18 23:24:00.083] INFO  gta_sa.exe (pid 352) ended with status 0xC0000005
