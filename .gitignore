@@ -1,0 +1,15 @@
+# Reporter binaries: large, not ours to redistribute, only needed while a
+# report is being worked. Keep them beside the report locally, not in git.
+*.asi
+*.ASI
+*.dll
+*.exe
+*.sf
+*.zip
+*.7z
+*.rar
+binaries/
+reports/*/binaries/
+
+__pycache__/
+*.pyc
