@@ -95,8 +95,22 @@ permissions:
 
 Logging those two (guarded by `er.NumberParameters >= 2`) turns every future
 access violation from "somewhere in this function" into "this exact pointer was
-this exact value". It is the highest-value change available here and it is two
-lines.
+this exact value".
+
+**This is now implemented** (`src/monitor.cpp`, uncommitted at the time of
+writing): `record_access` pulls the pair out of the record, attributes the
+address to a module when it genuinely falls inside one, and `describe_access`
+renders it into both log lines and a new `accessing :` line in the report. On a
+repeat of this crash it would print one of:
+
+```
+accessing   : writing 0x00000000 (low address - a null, or a count/index used as a pointer)
+accessing   : writing 0x02C70334 (samp.dll+0x150334)
+accessing   : writing 0x1A2B3C40
+```
+
+which distinguishes null global / corrupted global / unmapped block on sight.
+It also covers `EXCEPTION_IN_PAGE_ERROR`, which carries the same two parameters.
 
 ## Notes from the module list
 
@@ -119,8 +133,8 @@ isn't" - but that one faults in the renderer during teardown, and this one fault
 
 ## If it recurs
 
-1. Patch `sampcmd` to log `ExceptionInformation` first. Without it, a second
-   dump adds almost nothing.
+1. Rebuild and deploy the patched `sampcmd` before anything else. Without the
+   faulting address a second dump adds almost nothing.
 2. With the faulting address in hand: if the global is corrupted, set a
    watchpoint on `0x02C70334` (base + `0x150334`) and let it run.
 3. Note what was on screen. Game text is server-driven, so a specific server

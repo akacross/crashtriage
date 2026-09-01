@@ -154,10 +154,11 @@ never freed, so after two hours of working game text it should not be invalid.
 That makes corruption the leading explanation - either the global was
 overwritten or its heap block was unmapped.
 
-**Unresolved because the faulting address was not logged.** `sampcmd` records
+**Unresolved because the faulting address was not logged.** `sampcmd` recorded
 the exception address but not `ExceptionInformation[1]`, which is the one value
-that separates "null global", "corrupted global" and "unmapped block". Fix the
-tool before chasing the crash.
+that separates "null global", "corrupted global" and "unmapped block". That gap
+is now fixed in sampcmd (`accessing :` in the report); deploy the new build
+before chasing this one again.
 
 See [the report](../reports/2026-08-18-samp-gametext/FINDINGS.md).
 
