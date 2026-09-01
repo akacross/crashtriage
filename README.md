@@ -60,8 +60,19 @@ tools/crashmatch.py       parse / identify / disasm
 docs/METHOD.md            how the fingerprinting works and why it is trustworthy
 docs/KNOWN-CRASHES.md     catalogue of identified signatures - check here first
 docs/SAMP-INTERNALS.md    reference facts about samp.dll, thread stacks, modloader
-reports/<date>-<who>/     report.txt (raw, as received) + FINDINGS.md
+reports/<date>-<what>/    report.txt (raw, as received) + FINDINGS.md
 ```
+
+## Reports
+
+| date | crash | resolved to |
+| --- | --- | --- |
+| 2026-07-18 | [HQ dispatch](reports/2026-07-18-hq-dispatch/FINDINGS.md) (4 dumps) | `lua51.dll+0x4C713` - `strlen` on a null C string |
+| 2026-07-19 | [samp text render](reports/2026-07-19-samp-textdraw/FINDINGS.md) | `samp.dll+0xF6E3` - bogus `this`, called from modloader |
+| 2026-07-22 | [D3DX render](reports/2026-07-22-d3dx-render/FINDINGS.md) (3 dumps) | `d3dx9_43.dll+0x1C77F1` - draw during device teardown |
+| 2026-07-31 | [open.mp spawn](reports/2026-07-31-ompclient-spawn/FINDINGS.md) | `omp-client.dll+0xC463E` - `__fastfail` |
+| 2026-08-31 | [modloader startup](reports/2026-08-31-wolly-startup/FINDINGS.md) | `modloader.asi+0xA34E` - pause-menu injection |
+| 2026-08-31 | [render fault](reports/2026-08-31-wolly-present/FINDINGS.md) | unidentified, not reproducing |
 
 ## Adding a report
 

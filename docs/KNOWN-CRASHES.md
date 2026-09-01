@@ -1,83 +1,157 @@
 # Known crashes
 
-Check here before working a new report. Match on the shape of the crash, not on raw
-addresses - those change every boot.
+Check here before working a new report. Match on the **shape** of the crash - the
+faulting instruction, the register pattern, the state lines - never on raw
+addresses, which change every boot.
+
+| # | Signature | Module | Status |
+| --- | --- | --- | --- |
+| 1 | `strlen` on NULL from a Lua string push | `lua51.dll+0x4C713` | mechanism confirmed, guards shipped, validation owed |
+| 2 | `this` is a small integer in SA-MP's text path | `samp.dll` (R1) `+0xF6E3` | identified, no recurrence |
+| 3 | D3DX draw during device teardown | `d3dx9_43.dll+0x1C77F1` | open, mitigated |
+| 4 | `__fastfail` stack-cookie kill at spawn | `omp-client.dll+0xC463E` | open |
+| 5 | pause-menu injection at startup | `modloader.asi+0xA34E` | fixed by updating modloader |
+| 6 | fault under `Present`, ~7 MB module | unidentified | not reproducing |
 
 ---
 
-## 1. modloader.asi - pause-menu injection during startup
+## 1. lua51.dll - null C string reaching a Lua string push
 
-**Recognise it by**
+**Recognise it by:** `ECX = 0` **and** `ESI = 0` together, `SCM Op 0x685`, a chat
+line visible as a string on the stack, and a fault address ending `...C713`.
 
-- `SCM Op: 0x0` and `LastRendObj: 0` (never reached gameplay)
-- ESP within ~2 KB of `0x01780000` (only a few frames deep)
-- a four-deep chain inside one module of roughly 700 KB
-- a game folder path sitting on the stack as a string
-- fault is a read through a bad pointer, not a null one
+**What it is:** a `strlen` loop at `lua51.dll+0x4C713` reading through a null
+pointer, inside a routine that measures a C string and pushes `(string, length)`
+into Lua. In practice: `ffi.string(NULL)`. The registers are produced by
+`mov ecx,[esp+0x28]` / `mov esi,ecx` loading null, so the register state is not
+merely consistent - it is explained.
 
-**What it is**
+**Reached from:** autobind's HRP `onServerMessage` handlers ->
+`resolvePlayerId` -> `sampGetPlayerIdByNickname`, which scans the whole player
+pool calling `ffi.string(playerpool():GetName(i))` with no null guard. Dispatch
+lines name players who are usually not streamed, so the scan runs to completion
+and reaches an entry whose `GetName` returns null; a normal chat speaker is found
+early. Confirmed by isolation test: with the handler table commented out, the
+crash stops.
 
-Mod Loader's `Loader::Startup()` injects its own options page into the GTA pause menu.
-The chain, at module-relative offsets:
+**Fix:** null-guard the pointer before `ffi.string`. Guards shipped in autobind
+b34. Still owed: a build with guards **and** handlers enabled, confirmed by the
+affected user.
+
+See [the report](../reports/2026-07-18-hq-dispatch/FINDINGS.md).
+
+---
+
+## 2. samp.dll - bogus `this` in the text path
+
+**Recognise it by:** the fault address being *just past* the reported `Base`
+(i.e. inside samp.dll), `EBX = ECX` holding a small integer, gta_sa.exe CFont
+return addresses (`0x0053Exxx`) and screen coordinates as floats on the stack.
+
+**What it is:** `samp.dll+0xF6E3` (0.3.7 R1 only - the other builds have no
+instruction boundary there) doing `mov ebx,ecx` / `mov eax,[ebx]` with
+`ECX = 0x4CA`. A `__thiscall` arrived with a count or id where an object pointer
+belonged.
+
+**Reached from:** `modloader.asi` via a virtual call, into SA-MP's hook on the
+game's font/print path.
+
+**Remember:** `Base` in a SA-MP crash report is samp.dll's base. A fault a few KB
+past it is *inside samp.dll*, not an unknown module - this one was chased as an
+unidentified module for weeks.
+
+See [the report](../reports/2026-07-19-samp-textdraw/FINDINGS.md).
+
+---
+
+## 3. d3dx9_43.dll - draw during device teardown
+
+**Recognise it by:** `EBP = 0x051B01C0` (a stable render context), `0xFFFFD8F0`
+(-10000) as the first stack parameter, `ECX = 0xF5F5F5F6`, and a call chain in
+one `0x78Axxxxx` cluster. Trigger is typically `/q`.
+
+**What it is:** MoonLoader's D3DX font/sprite renderer drawing against a resource
+freed as the device is released. Mitigated by gating every script's render
+callbacks on terminate; unverified against the crash itself.
+
+**Two wrong attributions to avoid repeating:** a wide address range is not
+evidence of one large module (under Wine it is often ~30 small ones packed
+together), and matching a module by **file size** is not matching it at all.
+
+See [the report](../reports/2026-07-22-d3dx-render/FINDINGS.md).
+
+---
+
+## 4. omp-client.dll - `__fastfail` at spawn
+
+**Recognise it by:** fault code `0xC0000409`, not `0xC0000005`. Nothing
+dereferenced anything - the open.mp client detected a smashed stack cookie and
+killed the process itself. Fires ~20 s after launch, at spawn-in.
+
+First test is always: drop `omp-client.dll` and connect with plain `samp.dll`.
+SAMPFUNCS deep-hooks the RPC path and is a known open.mp conflict.
+
+See [the report](../reports/2026-07-31-ompclient-spawn/FINDINGS.md).
+
+---
+
+## 5. modloader.asi - pause-menu injection during startup
+
+**Recognise it by:** `SCM Op: 0x0` and `LastRendObj: 0` (never reached
+gameplay), ESP within ~2 KB of the stack top, a four-deep chain inside one ~700
+KB module, and a game folder path sitting on the stack as a string.
+
+**What it is:** `Loader::Startup()` injecting Mod Loader's options page into the
+GTA pause menu. The chain, module-relative:
 
 | offset | what |
 | --- | --- |
 | `+0x1F671` | `Loader::Startup()` |
-| `+0x1224E` | menu injection: reads the game's menu screen table at `0x008CE008`, checks the `EnableMenu` flag, `operator new(0x1258)` |
+| `+0x1224E` | menu injection: reads the menu screen table at `0x008CE008`, checks `EnableMenu`, `operator new(0x1258)` |
 | `+0x0E487` | `AbstractFrontend` constructor |
 | `+0x0A458` | `AbstractFrontendBase` constructor |
-| `+0x0A34E` | **fault** - `cmp DWORD PTR [esi],0` |
+| `+0x0A34E` | **fault** - `cmp DWORD PTR [esi],0` through a garbage pointer |
 
-The constructor lazily allocates room for 127 `CMenuScreen` entries
-(`0x701E` bytes = 127 x `0xE2`) via `HeapAlloc`, and to decide whether that buffer already
-exists it reads through a pointer held at `singleton+0x6C`. That pointer was garbage.
+Offsets are for md5 `7bca6c02c326ad80b51c8ba4a3ab7081` (700,928 bytes); a
+different build shifts everything.
 
-RTTI confirms the classes: `.?AVAbstractFrontend@@` and `.?AVAbstractFrontendBase@@`.
+**Fix:** update `modloader.asi` (the 2026-08-08 build resolved it), or set
+`EnableMenu = false` in `modloader/modloader.ini` to skip the path entirely.
+**Confirm first:** their `modloader/modloader.log` stops before its last line,
+`Mod Loader has started up!`.
 
-**Offsets are build-specific.** The table above is md5 `7bca6c02c326ad80b51c8ba4a3ab7081`
-(700,928 bytes). A different build shifts everything; re-run `identify`.
+**Not caused by Lua** - this runs before MoonLoader loads any script.
 
-**Fix**
-
-Update `modloader.asi`. The 2026-08-08 build resolved it for the one reporter who hit it.
-Failing that, `EnableMenu = false` in `modloader/modloader.ini` skips the whole path -
-Mod Loader then logs `Menu disabled, not injecting one` and starts normally.
-
-**Confirm before changing anything:** their `modloader/modloader.log` stops partway through
-startup and never reaches its final line, `Mod Loader has started up!`.
-
-**Not caused by Lua.** This runs during game init, before MoonLoader loads any script.
+See [the report](../reports/2026-08-31-wolly-startup/FINDINGS.md).
 
 ---
 
-## 2. Graphics module during Present - unidentified
+## 6. Unidentified graphics module under Present
 
-**Recognise it by**
+**Recognise it by:** `SCM Op` and `LastRendObj` both non-zero (mid-frame),
+`samp.dll+0x7167E` on the stack (SA-MP's `Present` call site, see
+[SAMP-INTERNALS.md](SAMP-INTERNALS.md)), several registers zero at once, and heap
+pointers scattered past `0x50000000`.
 
-- `SCM Op` non-zero and `LastRendObj` non-zero (mid-frame)
-- `samp.dll+0x7167E` on the stack - SA-MP's `Present` call site (see
-  [SAMP-INTERNALS.md](SAMP-INTERNALS.md))
-- a faulting module of roughly 7 MB, well outside samp.dll
-- several registers zero at once
-- heap pointers scattered high (past `0x50000000`), i.e. heavy address-space use
+Never identified - the module was never supplied. Stopped after the reporter
+upgraded an outdated DXVK, which is consistent but unproven. **If it recurs, ask
+for `d3d9.dll` first.**
 
-**Status: never identified.** The reporter upgraded an outdated DXVK at the same time as
-updating modloader, and the crashes stopped. That is consistent with a stale `d3d9.dll`
-but was never proven - his old build was never supplied, so nothing was byte-matched.
-
-A ~7 MB `d3d9.dll` is the right size class for DXVK, which is the leading suspect if this
-recurs. Zeroed registers in an allocation path plus 1.4 GB of address space in use also
-make plain memory exhaustion worth ruling out.
-
-**If it recurs, ask for `d3d9.dll` first**, then any overlay that hooks Present (Discord,
-OBS, MSI Afterburner, ShadowPlay), then whether `gta_sa.exe` is 4GB-patched.
+See [the report](../reports/2026-08-31-wolly-present/FINDINGS.md).
 
 ---
 
-## Cleared, for both reports above
+## modloader.asi appears in two families
 
-Checked and matched nothing, so not worth re-checking on a similar report unless the
-build differs: SAMPFUNCS.asi, MoonLoader.asi (v.026.5-beta), lua51.dll, CLEO.asi,
-chat.asi, crashes.asi, FpsUp.asi, GraphicsTweaker.SA.asi, MapZoomFixerByDarkP1xel.ASI,
-RefreshRateFixByDarkP1xel32.ASI, sensfix.asi, omp-client.dll, vorbisFile.dll, sqlite3.dll,
-ssl.dll, iconv.dll, crypto_lua.dll, and all four samp.dll builds (R1, R3, R5, dl).
+Families 2 and 5 both involve `modloader.asi` - once calling into samp.dll's text
+path, once faulting in its own menu injection. Different builds and different
+faults, so not one bug, but on any new report it is worth checking modloader's
+version early.
+
+## Cleared, across all reports here
+
+Checked and matched nothing: SAMPFUNCS.asi, MoonLoader.asi (v.026.5-beta),
+CLEO.asi, chat.asi, crashes.asi, FpsUp.asi, GraphicsTweaker.SA.asi,
+MapZoomFixerByDarkP1xel.ASI, RefreshRateFixByDarkP1xel32.ASI, sensfix.asi,
+omp-client.dll, vorbisFile.dll, sqlite3.dll, ssl.dll, iconv.dll, crypto_lua.dll,
+and the samp.dll builds other than the one named in each family.

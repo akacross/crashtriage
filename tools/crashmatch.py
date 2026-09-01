@@ -493,6 +493,12 @@ def cmd_parse(args):
 def cmd_identify(args):
     rep = Report(open(args.report, encoding="utf-8", errors="replace").read())
 
+    # A call chain routinely crosses modules (script engine -> runtime -> game),
+    # and a return address in a different DLL can never satisfy the fingerprint.
+    # Keep only the addresses plausibly in the same image as the fault.
+    band = args.band
+    in_band = lambda a: abs(a - rep.fault) < band
+
     if args.rets:
         trials = [("--rets", [int(x, 16) for x in args.rets])]
     else:
@@ -501,11 +507,22 @@ def cmd_identify(args):
         live = rep.live_chain()
         trials = []
         for c in rep.ebp_chains():
-            rets = [ret for _, _, ret in c]
-            if not any(r > 0x10000000 for r in rets):
-                continue        # all-ntdll or all-game chain, nothing to match
+            rets = [ret for _, _, ret in c if in_band(ret)]
+            if not rets:
+                continue        # chain returns into some other module entirely
             label = f"frame 0x{c[0][0]:08X}" + (" (live?)" if c is live else "")
+            dropped = len(c) - len(rets)
+            if dropped:
+                label += f" [{dropped} out-of-band ret(s) dropped]"
             trials.append((label, rets))
+        # Deduplicate: filtering often collapses several chains to the same set.
+        seen, uniq = set(), []
+        for label, rets in trials:
+            key = tuple(rets)
+            if key not in seen:
+                seen.add(key)
+                uniq.append((label, rets))
+        trials = uniq
     if not trials:
         sys.exit("no usable return addresses recovered; pass them with --rets")
 
@@ -527,7 +544,7 @@ def cmd_identify(args):
     overall = None
     for label, rets in trials:
         extra = [a for a in rep.code_addresses()
-                 if a not in rets and a != rep.fault and a > 0x10000000]
+                 if a not in rets and a != rep.fault and in_band(a)]
         results = []
         for path, pe in loaded:
             best = fingerprint(pe, rep.fault, rets, extra)
@@ -622,6 +639,9 @@ def main():
                    help="directories or files to search")
     p.add_argument("--rets", nargs="*",
                    help="override return addresses (hex) if the chain is wrong")
+    p.add_argument("--band", type=_num, default=0x1000000,
+                   help="max distance from the fault for an address to count as "
+                        "same-module (default 16MB)")
     p.set_defaults(func=cmd_identify)
 
     p = sub.add_parser("disasm", help="disassemble a matched binary, annotated")
