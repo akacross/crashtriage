@@ -64,20 +64,61 @@ terminated - and the logged script pointer `02358DEC` is the same value sitting
 at `+0140`/`+0164` on the crash stack, tying the log to this dump. autobind's
 `onScriptTerminate` ran to completion and it terminated *before* the crash.
 
-## Mitigation applied
+## Mitigation applied (2026-08-20)
 
-Every MoonLoader script in the root that draws is now gated on terminate, so
-nothing renders while the device is released on `/q`: autobind (OnFrame, the real
-`onD3DPresent`, and the bootstrap one), fastmap, autofps, autologin, wanted,
-badge, driving, reports. The pattern is a file-local `terminating` flag set as
-the **first** statement in `onScriptTerminate`, checked in the render condition.
+Since the fault is a D3DX draw against a resource freed during teardown, the
+mitigation is that nothing should still be drawing once teardown starts. An audit
+of every script in the moonloader root that draws found `carbCrosshair` was the
+**only** one already gated - autobind included, with 12 draw sites. Eight scripts
+got the gate:
 
-Two remain ungated: `admintools` (a protected build, not ours to edit) and
-`VehicleExplosionTimer` (unowned, no terminate handler at all).
+| Script | Entry points gated |
+| --- | --- |
+| `autobind` | OnFrame + the real `onD3DPresent` + the bootstrap `onD3DPresent` |
+| `fastmap` | OnFrame + `onD3DPresent` |
+| `autofps` | `frameActive()` (covers both frames) + `onD3DPresent` |
+| `autologin` | OnFrame (folded into the existing `window[0]` condition) |
+| `wanted`, `badge`, `driving`, `reports` | OnFrame |
+
+**The pattern**, three parts, taken from carbCrosshair:
+
+1. a file-local `terminating` flag beside the script refs;
+2. `not terminating` in the OnFrame condition, or an early
+   `if terminating then return end` in `onD3DPresent`;
+3. the flag set as the **first** statement in `onScriptTerminate` - before any
+   teardown step, because every one of them can yield or fault, and the renderer
+   must not still be drawing while it does.
+
+**The flag must be a true upvalue.** Verify it:
+
+```bash
+luajit -bl <script> | grep 'G\(GET\|SET\).*"terminating"'
+```
+
+That must print nothing. A `terminating` that resolved as a *global* would read
+nil in the condition, gate nothing, and look exactly like a working fix.
+
+Autobind's HUD is covered transitively rather than per call: `drawElements` and
+`dragElements` run inside `d3dPresentTick`, reached only through the gated
+`onD3DPresent`, and the bootstrap `renderFontDrawText` calls sit inside
+`drawBootstrapWindow`, reached only through the gated bootstrap handler.
+
+**Two scripts are deliberately not gated.** `admintools` is a protected build,
+not ours to edit. `VehicleExplosionTimer` is in no MANIFEST table, has no author
+header, and draws with `renderFontDrawText` inside a `main()` loop with no
+`onScriptTerminate` at all - it is exposed on `/q`, but gating it means adding a
+terminate handler to an unowned 28-line script. Both are open.
+
+**The no-ped half was not applied, and that is a judgement call.** carbCrosshair
+bails on `not doesCharExist(PLAYER_PED)` because a crosshair without a ped is
+meaningless. That does not generalise: `wanted`'s overlay draws a suspect list
+that needs no ped and already runs `guards = {spawned = false}`, so a blanket
+no-ped bail would suppress overlays in states they are wanted in. Apply it per
+script, where the renderer actually reads ped data.
 
 **Unverified against the crash itself** - the fault was never reproducible on
 demand, so this is the documented mitigation applied as specified, not a
-confirmed fix.
+confirmed fix. The steps below and a real `/q` are what would prove it.
 
 ## Next steps
 

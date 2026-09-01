@@ -91,6 +91,22 @@ carry the *same* module-relative offsets (`...C713` fault, `...73EB` and
 test repeated four times. What makes the attribution solid is the disassembly and
 the register agreement, not the count of dumps.
 
+## The autobind-side fix
+
+Two rounds, in the mod repo:
+
+- **b30** added a validated chokepoint in `utils.lua` -
+  `isValidPlayerId` / `resolvePlayerId` / `safeGetPlayerColor` - so every
+  nickname -> id -> native chain runs through one place. `chat.lua` and
+  `wanted.lua` normalise `-1` to `nil`, and SF.lua's `sampIsPlayerConnected`
+  bounds-checks the id at the source. This fixed a real latent bug: `-1` is
+  **truthy in Lua**, so `if playerId then` let it straight through into a pool
+  index of `[-1]`. It was not, however, the crash being reported - a b31 client
+  carrying these guards still crashed, and the disassembly above shows a null
+  string rather than a bad index.
+- **b34** added the null guards on `sampGetPlayerNickname` /
+  `sampIsPlayerConnected` that target the mechanism this dump actually shows.
+
 ## Still owed
 
 Ship a build with the b34 null guards **and** the HRP handlers enabled to the
