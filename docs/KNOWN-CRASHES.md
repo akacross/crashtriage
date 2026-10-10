@@ -13,6 +13,7 @@ addresses, which change every boot.
 | 5 | pause-menu injection at startup | `modloader.asi+0xA34E` | fixed by updating modloader |
 | 6 | fault under `Present`, ~7 MB module | unidentified | not reproducing |
 | 7 | write through samp's game-text scratch buffer | `samp.dll` (R5) `+0xA0D03` | fault site known, cause not |
+| 8 | lanes `abort()` after `CreateThread` fails: address space exhausted | `core.dll` (lanes) `+0xFAC1` | cause found, fixed in akacross.textures 0.3.1 |
 
 ---
 
@@ -185,3 +186,30 @@ CLEO.asi, chat.asi, crashes.asi, FpsUp.asi, GraphicsTweaker.SA.asi,
 MapZoomFixerByDarkP1xel.ASI, RefreshRateFixByDarkP1xel32.ASI, sensfix.asi,
 omp-client.dll, vorbisFile.dll, sqlite3.dll, ssl.dll, iconv.dll, crypto_lua.dll,
 and the samp.dll builds other than the one named in each family.
+
+---
+
+## 8. lanes core.dll - abort() after a failed Win32 call
+
+**Recognise it by:** `0xC0000409 __fastfail` at `core.dll+0xFAC1` (`int 0x29`,
+code 7 = abort), when that `core.dll` is `lib\lanes\core.dll`. Check the
+instruction: socket's and mime's `core.dll` have nothing there. sampcmd from
+c128747 on also reports
+`debug break : int3 at core.dll+0xA256 edi->'<Win32 call>' stack: '<error text>'`:
+lanes' `FAIL()` (RVA 0xA1F0) prints that to a stderr the game does not have, hits
+`int3`, then aborts. FAIL covers CreateThread, WaitForSingleObject,
+SleepConditionVariableCS, TerminateThread, SetThreadPriority and SystemTimeToFileTime.
+
+**What it was (2026-10-09):** `CreateThread` -> "Not enough memory", 26-32 s after
+launch, twice in a row. akacross.textures started a lane per file read, and a
+finished lane keeps its Lua state and the bytes it read until the GC collects
+its handle. The handle is a few bytes in the Lua heap, so nothing triggers that
+collection. fastmap streams map tiles through the loader. After the 2026-10-09
+/perf work cut allocation almost to nothing, about 4 MB of address space per read
+piled up until a thread stack could not be reserved. Measured under Proton: 300
+reads held 1.2 GB, and one full GC freed it all.
+
+**Fix:** akacross.textures 0.3.1 has one reader lane per loader, fed over its
+linda. The same 300 reads now cost 13 MB. Any other code that starts a lane per
+request on a hot path has the same failure mode.
+
